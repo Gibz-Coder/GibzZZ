@@ -1,53 +1,21 @@
 import { Form } from '@inertiajs/react';
 import { useRef, useState } from 'react';
-import { AppLayout, type User } from '../layouts/AppLayout';
+import type { User } from '../layouts/AppLayout';
 import { Field } from '../layouts/AuthLayout';
-import { Appearance } from '../layouts/Theme';
+import { SettingsLayout } from '../layouts/SettingsLayout';
 
 const muted = 'mt-1 text-neutral-600 dark:text-neutral-400';
 const button = 'h-10 rounded-lg px-4 font-medium disabled:opacity-50 hover:opacity-90';
 const danger = button + ' bg-red-600 text-white';
 
 export default function Profile({ user }: { user: User }) {
-    const [section, setSection] = useState('Profile');
     return (
-        <AppLayout user={user} title="Settings">
-            <header className="mb-6 border-b border-neutral-200 pb-6 dark:border-neutral-800">
-                <h2 className="text-2xl font-semibold tracking-tight">Settings</h2>
-                <p className={muted}>Manage your profile and account settings</p>
-            </header>
-            <div className="flex flex-col gap-6 lg:flex-row lg:gap-10">
-                <nav aria-label="Settings" className="flex gap-1 lg:w-56 lg:flex-col">
-                    {['Profile', 'Appearance'].map((item) => (
-                        <button
-                            key={item}
-                            aria-pressed={section === item}
-                            onClick={() => setSection(item)}
-                            className="rounded-lg px-3 py-2 text-left font-medium hover:bg-neutral-100 aria-pressed:bg-neutral-100 dark:hover:bg-neutral-800 dark:aria-pressed:bg-neutral-800"
-                        >
-                            {item}
-                        </button>
-                    ))}
-                </nav>
-                <section className="w-full max-w-xl">
-                    <h2 className="text-xl font-semibold">{section}</h2>
-                    {section === 'Profile' ? (
-                        <>
-                            <ProfileForm user={user} />
-                            <DeleteAccount />
-                        </>
-                    ) : (
-                        <div className="max-w-xs">
-                            <p className={muted}>Choose a theme for this browser.</p>
-                            <Appearance />
-                        </div>
-                    )}
-                </section>
-            </div>
-        </AppLayout>
+        <SettingsLayout user={user} heading="Profile">
+            <ProfileForm user={user} />
+            <DeleteAccount />
+        </SettingsLayout>
     );
 }
-
 function ProfileForm({ user }: { user: User }) {
     const [email, setEmail] = useState(user.email);
     return (

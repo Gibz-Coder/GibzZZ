@@ -2,7 +2,7 @@ use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::http::middleware::Throttle;
 use laravel::prelude::*;
 
-use crate::http::handlers::{dashboard, passwords, profile, registrations, sessions, welcome};
+use crate::http::handlers::{appearance, dashboard, passwords, profile, registrations, security, sessions, welcome};
 
 pub fn routes(route: &mut Router) {
     route.get("/", welcome::show);
@@ -31,6 +31,11 @@ pub fn routes(route: &mut Router) {
         route
             .delete("/settings/profile", profile::destroy)
             .middleware(Throttle::per_minute(5).bucket("delete-account"));
+        route.get("/settings/security", security::edit);
+        route
+            .put("/settings/security", security::update)
+            .middleware(Throttle::per_minute(5).bucket("update-password"));
+        route.get("/settings/appearance", appearance::edit);
         route.post("/logout", sessions::destroy);
     });
     route.fallback(async || laravel::abort(404));
