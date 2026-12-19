@@ -1,7 +1,7 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { BookOpenText, ChevronsUpDown, FolderGit2, House, LogOut, Menu, PanelLeft, X } from 'lucide-react';
+import { ChevronsUpDown, ShieldCheck, House, LogOut, Menu, PanelLeft, X } from 'lucide-react';
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { Logo } from '../components/Logo';
+import { Logo, Wordmark, usePlatform } from '../components/Logo';
 import { Theme, ThemeToggle } from './Theme';
 
 export type User = { name: string; email: string };
@@ -70,18 +70,22 @@ function Sidebar({
     toggle: () => void;
     mobile?: boolean;
 }) {
+    const { admin } = usePlatform();
+    const active = usePage().component === 'Administration';
     const dashboard = usePage().component === 'Dashboard';
     const Toggle = mobile ? X : PanelLeft;
     const item = 'flex h-8 items-center gap-3 rounded-lg px-3 hover:bg-neutral-200 dark:hover:bg-neutral-800';
     return (
-        <div className="group/sidebar flex h-full flex-col gap-5 border-r border-neutral-200 bg-neutral-50 p-4 font-medium dark:border-neutral-800 dark:bg-neutral-900">
+        <div className="platform-sidebar group/sidebar flex h-full flex-col gap-5 border-r p-4 font-medium">
             <div className="flex items-center gap-2 p-1">
                 {!collapsed && (
-                    <Link href="/dashboard" className="ml-1 flex items-center gap-2">
-                        <span className="grid size-8 place-items-center rounded-md bg-black text-white dark:bg-white dark:text-black">
-                            <Logo className="size-5" />
+                    <Link href="/" className="ml-1 flex min-w-0 items-center gap-2">
+                        <span className="grid size-8 place-items-center shrink-0 rounded-md">
+                            <Logo className="size-8" />
                         </span>
-                        Laravel
+                        <span className="text-[15px] leading-tight line-clamp-2">
+                            <Wordmark />
+                        </span>
                     </Link>
                 )}
                 <button
@@ -91,8 +95,8 @@ function Sidebar({
                     className="relative ml-auto grid size-8 shrink-0 place-items-center rounded-md text-neutral-500 hover:bg-neutral-200 dark:text-neutral-400 dark:hover:bg-neutral-800"
                 >
                     {collapsed && (
-                        <span className="absolute inset-0 grid place-items-center rounded-md bg-black text-white group-hover/sidebar:invisible group-has-focus-visible/sidebar:invisible dark:bg-white dark:text-black">
-                            <Logo className="size-5" />
+                        <span className="absolute inset-0 grid place-items-center rounded-md group-hover/sidebar:invisible group-has-focus-visible/sidebar:invisible">
+                            <Logo className="size-8" />
                         </span>
                     )}
                     <Toggle
@@ -106,39 +110,34 @@ function Sidebar({
                 </button>
             </div>
             <nav className="grow">
-                {!collapsed && <p className="mb-1 px-3 text-neutral-500 dark:text-neutral-400">Platform</p>}
+                {!collapsed && (
+                    <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-widest text-[var(--muted)]">
+                        Platform
+                    </p>
+                )}
                 <Link
                     href="/dashboard"
                     aria-current={dashboard ? 'page' : undefined}
                     title="Dashboard"
-                    className={item + ' aria-[current=page]:bg-neutral-200 dark:aria-[current=page]:bg-neutral-800'}
+                    className={item}
                 >
                     <House size={16} />
                     {!collapsed && 'Dashboard'}
                 </Link>
             </nav>
-            <nav>
-                <a
-                    href="https://github.com/laravel/rust"
-                    target="_blank"
-                    rel="noreferrer"
-                    title="Repository"
-                    className={item}
-                >
-                    <FolderGit2 size={16} />
-                    {!collapsed && 'Repository'}
-                </a>
-                <a
-                    href="https://laravel.com/rust/docs"
-                    target="_blank"
-                    rel="noreferrer"
-                    title="Documentation"
-                    className={item}
-                >
-                    <BookOpenText size={16} />
-                    {!collapsed && 'Documentation'}
-                </a>
-            </nav>
+            {admin && (
+                <nav>
+                    <Link
+                        href="/administration"
+                        title="Administration"
+                        aria-current={active ? 'page' : undefined}
+                        className={item}
+                    >
+                        <ShieldCheck className="shrink-0" size={16} />
+                        {!collapsed && 'Administration'}
+                    </Link>
+                </nav>
+            )}
             {!mobile && <Account user={user} compact={collapsed} />}
         </div>
     );
@@ -147,6 +146,7 @@ function Sidebar({
 const sidebarKey = 'sidebar-collapsed';
 
 export function AppLayout({ user, children, title }: { user: User; children: ReactNode; title: string }) {
+    const { brand } = usePlatform();
     const [collapsed, setCollapsed] = useState(false);
     const drawer = useRef<HTMLDialogElement>(null);
 
@@ -161,7 +161,7 @@ export function AppLayout({ user, children, title }: { user: User; children: Rea
 
     return (
         <Theme>
-            <Head title={title + ' - Laravel'} />
+            <Head title={title + ' - ' + brand.name} />
             <div className="flex min-h-dvh">
                 <aside className={'sticky top-0 hidden h-dvh shrink-0 lg:block ' + (collapsed ? 'w-[72px]' : 'w-64')}>
                     <Sidebar user={user} collapsed={collapsed} toggle={toggleSidebar} />
@@ -177,7 +177,7 @@ export function AppLayout({ user, children, title }: { user: User; children: Rea
                     <Sidebar user={user} mobile toggle={() => drawer.current?.close()} />
                 </dialog>
                 <div className="flex min-w-0 flex-1 flex-col">
-                    <header className="flex h-12 items-center gap-3 border-b border-neutral-200 px-4 lg:px-6 dark:border-neutral-800">
+                    <header className="platform-header flex h-12 items-center gap-3 px-4 lg:px-6">
                         <button
                             className="lg:hidden"
                             onClick={() => drawer.current?.showModal()}
@@ -185,12 +185,12 @@ export function AppLayout({ user, children, title }: { user: User; children: Rea
                         >
                             <Menu size={20} />
                         </button>
-                        <h1 className="grow font-medium">{title}</h1>
+                        <h1 className="grow font-semibold">{title}</h1>
                         <div className="lg:hidden">
                             <Account user={user} compact />
                         </div>
                         <div className="flex items-center gap-3">
-                            <span aria-hidden="true" className="h-5 w-px bg-neutral-200 dark:bg-neutral-800" />
+                            <span aria-hidden="true" className="h-5 w-px bg-[var(--divider)]" />
                             <ThemeToggle />
                         </div>
                     </header>

@@ -1,3 +1,4 @@
+import { usePlatform } from '../components/Logo';
 import { Form } from '@inertiajs/react';
 import { useRef, useState } from 'react';
 import type { User } from '../layouts/AppLayout';
@@ -9,10 +10,11 @@ const button = 'h-10 rounded-lg px-4 font-medium disabled:opacity-50 hover:opaci
 const danger = button + ' bg-red-600 text-white';
 
 export default function Profile({ user }: { user: User }) {
+    const { access } = usePlatform();
     return (
         <SettingsLayout user={user} heading="Profile">
             <ProfileForm user={user} />
-            <DeleteAccount />
+            {!access.owner && <DeleteAccount />}
         </SettingsLayout>
     );
 }

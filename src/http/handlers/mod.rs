@@ -1,3 +1,4 @@
+pub mod administration;
 pub mod appearance;
 pub mod dashboard;
 pub mod passwords;

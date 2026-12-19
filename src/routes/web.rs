@@ -1,3 +1,4 @@
+use crate::http::handlers::administration;
 use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::http::middleware::Throttle;
 use laravel::prelude::*;
@@ -23,6 +24,13 @@ pub fn routes(route: &mut Router) {
             .middleware(Throttle::per_minute(5).bucket("reset"));
     });
     route.middleware(Authenticate).group(|route| {
+        route.get("/administration", administration::index);
+        route.put("/administration/branding", administration::branding::update);
+        route.post("/administration/roles", administration::roles::store);
+        route.put("/administration/users/{id}", administration::assignments::update);
+        route
+            .post("/administration/resets/{id}", administration::resets::store)
+            .middleware(Throttle::per_minute(5).bucket("admin-resets"));
         route.get("/dashboard", dashboard::show);
         route.get("/settings/profile", profile::edit);
         route

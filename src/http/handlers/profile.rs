@@ -55,6 +55,9 @@ pub async fn destroy(
     inertia: Inertia,
     _form: Valid<DeleteAccount>,
 ) -> laravel::Result<Redirect> {
+    if user.owner() {
+        invalid!(password => "The platform owner cannot be deleted.");
+    }
     auth.logout().await?;
     user.delete().await?;
     inertia.clear_history();

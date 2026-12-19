@@ -1,7 +1,7 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import { Eye, EyeOff } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { Logo } from '../components/Logo';
+import { Logo, usePlatform, Wordmark } from '../components/Logo';
 import { Theme } from './Theme';
 
 export function AuthLayout({
@@ -17,15 +17,17 @@ export function AuthLayout({
     children: ReactNode;
     footer: ReactNode;
 }) {
+    const { brand } = usePlatform();
     const { status } = usePage<{ status?: string }>().props;
     return (
         <Theme>
-            <Head title={title + ' - Laravel'} />
-            <main className="flex min-h-dvh items-center justify-center bg-linear-to-b from-white to-neutral-50 p-6 dark:from-neutral-950 dark:to-neutral-900">
+            <Head title={title + ' - ' + brand.name} />
+            <main className="flex min-h-dvh items-center justify-center auth-shell p-6 ">
                 <div className="grid w-full max-w-sm gap-6">
                     <header className="text-center">
-                        <Link href="/" aria-label="Home" className="mx-auto mb-3 grid size-9 place-items-center">
+                        <Link href="/" aria-label="Home" className="mx-auto mb-5 flex w-fit items-center gap-2 text-xl">
                             <Logo className="size-9" />
+                            <Wordmark />
                         </Link>
                         <h1 className="text-2xl font-semibold tracking-tight">{heading}</h1>
                         <p className="mt-2 text-neutral-600 dark:text-neutral-300">{description}</p>
@@ -114,11 +116,7 @@ export function Field({
 
 export function Submit({ processing, children }: { processing: boolean; children: ReactNode }) {
     return (
-        <button
-            type="submit"
-            disabled={processing}
-            className="h-10 rounded-lg bg-neutral-950 font-medium text-white hover:opacity-90 disabled:opacity-60 dark:bg-white dark:text-neutral-950"
-        >
+        <button type="submit" disabled={processing} className="primary h-10">
             {children}
         </button>
     );
