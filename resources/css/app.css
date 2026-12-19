@@ -12,3 +12,13 @@
         'Segoe UI Symbol', 'Noto Color Emoji';
     --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
 }
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+.auth-link {
+    @apply font-medium text-neutral-950 underline decoration-neutral-300 underline-offset-[6px] hover:decoration-current dark:text-white dark:decoration-neutral-700;
+}
+
+button:not(:disabled) {
+    cursor: pointer;
+}

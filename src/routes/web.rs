@@ -1,9 +1,37 @@
+use laravel::auth::{Authenticate, RedirectIfAuthenticated};
+use laravel::http::middleware::Throttle;
 use laravel::prelude::*;
 
-use crate::http::handlers::welcome;
+use crate::http::handlers::{dashboard, passwords, profile, registrations, sessions, welcome};
 
 pub fn routes(route: &mut Router) {
     route.get("/", welcome::show);
-
+    route.middleware(RedirectIfAuthenticated).group(|route| {
+        route.get("/login", sessions::create);
+        route.post("/login", sessions::store);
+        route.get("/register", registrations::create);
+        route
+            .post("/register", registrations::store)
+            .middleware(Throttle::per_minute(5).bucket("register"));
+        route.get("/forgot-password", passwords::show_forgot_password);
+        route
+            .post("/forgot-password", passwords::send_reset_link)
+            .middleware(Throttle::per_minute(5).bucket("forgot"));
+        route.get("/reset-password/{token}", passwords::show_reset_password);
+        route
+            .post("/reset-password", passwords::reset_password)
+            .middleware(Throttle::per_minute(5).bucket("reset"));
+    });
+    route.middleware(Authenticate).group(|route| {
+        route.get("/dashboard", dashboard::show);
+        route.get("/settings/profile", profile::edit);
+        route
+            .patch("/settings/profile", profile::update)
+            .middleware(Throttle::per_minute(10).bucket("profile"));
+        route
+            .delete("/settings/profile", profile::destroy)
+            .middleware(Throttle::per_minute(5).bucket("delete-account"));
+        route.post("/logout", sessions::destroy);
+    });
     route.fallback(async || laravel::abort(404));
 }
