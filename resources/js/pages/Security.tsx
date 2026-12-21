@@ -19,7 +19,12 @@ export default function Security({ user }: { user: User }) {
             >
                 {({ processing, recentlySuccessful }) => (
                     <>
-                        <input type="hidden" name="username" autoComplete="username" value={user.email} />
+                        <input
+                            type="hidden"
+                            name="username"
+                            autoComplete="username"
+                            value={user.email ?? user.employee_id}
+                        />
                         <Field name="current_password" label="Current password" autoComplete="current-password" />
                         <Field name="password" label="New password" autoComplete="new-password" />
                         <Field name="password_confirmation" label="Confirm password" autoComplete="new-password" />

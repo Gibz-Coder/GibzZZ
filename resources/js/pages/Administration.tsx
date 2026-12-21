@@ -5,7 +5,7 @@ import { AppLayout, type User } from '../layouts/AppLayout';
 import { usePlatform } from '../components/Logo';
 import { Branding } from '../administration/Branding';
 
-type Member = User & { id: number; role: string; verified: boolean };
+type Member = User & { id: number; role: string; active: boolean; pending_approval: boolean };
 type Role = { name: string; branding: boolean; directory: boolean; resets: boolean };
 type Props = { user: User; members: Member[]; roles: Role[] };
 const permissions = [
@@ -82,7 +82,9 @@ function Directory({ members, roles, reset }: { members: Member[]; roles: Role[]
     const [page, setPage] = useState(0);
     const [busy, setBusy] = useState(false);
     const filtered = members.filter((m) =>
-        (m.name + ' ' + m.email + ' ' + m.role).toLowerCase().includes(query.trim().toLowerCase()),
+        (m.employee_id + ' ' + m.name + ' ' + (m.email ?? '') + ' ' + m.role)
+            .toLowerCase()
+            .includes(query.trim().toLowerCase()),
     );
     const pages = Math.max(1, Math.ceil(filtered.length / 12));
     const current = Math.min(page, pages - 1);
@@ -116,7 +118,7 @@ function Directory({ members, roles, reset }: { members: Member[]; roles: Role[]
                         type="search"
                         aria-label="Search users"
                         className="control pl-9!"
-                        placeholder="Search users or roles"
+                        placeholder="Search ID, name, email or role"
                         value={query}
                         onChange={(e) => {
                             search(e.target.value);
@@ -129,22 +131,24 @@ function Directory({ members, roles, reset }: { members: Member[]; roles: Role[]
                 <table>
                     <thead>
                         <tr>
+                            <th>Employee ID</th>
                             <th>User</th>
                             <th>Email</th>
                             <th>Role</th>
-                            <th>{reset ? 'Action' : 'Email status'}</th>
+                            <th>{reset ? 'Action' : 'Account'}</th>
                         </tr>
                     </thead>
                     <tbody>
                         {filtered.slice(current * 12, current * 12 + 12).map((m) => (
                             <tr key={m.id}>
+                                <td>{m.employee_id}</td>
                                 <td>
                                     <span className="tint mr-2 inline-grid size-7 place-items-center rounded font-semibold">
                                         {m.name.slice(0, 1).toUpperCase()}
                                     </span>
                                     <strong>{m.name}</strong>
                                 </td>
-                                <td>{m.email}</td>
+                                <td>{m.email ?? '—'}</td>
                                 <td>
                                     {!reset && access.owner && m.role !== 'Owner' ? (
                                         <select
@@ -175,16 +179,57 @@ function Directory({ members, roles, reset }: { members: Member[]; roles: Role[]
                                 </td>
                                 <td>
                                     {reset ? (
-                                        <button disabled={busy} className="secondary" onClick={() => send(m)}>
+                                        <button
+                                            disabled={busy || !m.email}
+                                            className="secondary"
+                                            onClick={() => send(m)}
+                                        >
                                             <Mail size={13} />
                                             Send reset link
                                         </button>
+                                    ) : m.active ? (
+                                        <span className="text-emerald-600 dark:text-emerald-400">Active</span>
                                     ) : (
-                                        <span
-                                            className={m.verified ? 'text-emerald-600 dark:text-emerald-400' : 'muted'}
-                                        >
-                                            {m.verified ? 'Verified' : 'Unverified'}
-                                        </span>
+                                        <div className="flex items-center gap-2">
+                                            <span
+                                                className={
+                                                    m.pending_approval
+                                                        ? 'text-amber-700 dark:text-amber-400'
+                                                        : 'text-red-700 dark:text-red-400'
+                                                }
+                                            >
+                                                {m.pending_approval ? 'Pending approval' : 'Disabled'}
+                                            </span>
+                                            {access.owner && (
+                                                <button
+                                                    className="primary"
+                                                    disabled={busy}
+                                                    onClick={() => {
+                                                        if (
+                                                            window.confirm(
+                                                                (m.pending_approval ? 'Approve ' : 'Enable ') +
+                                                                    m.name +
+                                                                    ' (' +
+                                                                    m.employee_id +
+                                                                    ')?',
+                                                            )
+                                                        ) {
+                                                            setBusy(true);
+                                                            router.put(
+                                                                '/administration/users/' + m.id + '/approval',
+                                                                {},
+                                                                {
+                                                                    preserveScroll: true,
+                                                                    onFinish: () => setBusy(false),
+                                                                },
+                                                            );
+                                                        }
+                                                    }}
+                                                >
+                                                    {m.pending_approval ? 'Approve' : 'Enable'}
+                                                </button>
+                                            )}
+                                        </div>
                                     )}
                                 </td>
                             </tr>

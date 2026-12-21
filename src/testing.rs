@@ -11,6 +11,9 @@ pub fn configure() -> ApplicationBuilder {
         .for_testing(env!("CARGO_MANIFEST_DIR"))
         .with_envs([
             ("APP_ENV", "testing"),
+            ("INITIAL_ADMIN_ID", "90000001"),
+            ("INITIAL_ADMIN_NAME", "Test Owner"),
+            ("INITIAL_ADMIN_PASSWORD", "test-only-password"),
             ("APP_DEBUG", "true"),
             ("BCRYPT_ROUNDS", "4"),
             ("BROADCAST_CONNECTION", "discard"),

@@ -4,7 +4,7 @@ use laravel::{auth::ResetPasswordEmail, mail};
 
 async fn owner() -> laravel::Result<User> {
     let mut user = User::factory().create().await?;
-    user.update().role("Owner").await?;
+    user.update().role_id(User::OWNER_ROLE_ID).await?;
     Ok(user)
 }
 
@@ -153,7 +153,7 @@ async fn granting_owner_access_requires_console_confirmation(app: Application) -
     let mut member = User::factory().create().await?;
     for confirm in [false, true] {
         app.command("admin:grant-owner")
-            .expects_question("Account email", member.email.as_str())
+            .expects_question("Account email", member.email.as_deref().unwrap())
             .expects_confirmation("Grant full platform access?", confirm)
             .await
             .assert_successful();

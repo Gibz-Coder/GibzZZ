@@ -1,4 +1,6 @@
 mod brand;
+mod employee;
+pub use employee::Employee;
 mod role;
 mod user;
 

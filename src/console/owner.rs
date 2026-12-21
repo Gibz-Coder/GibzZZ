@@ -9,9 +9,13 @@ async fn grant_owner(console: &mut Console) -> laravel::Result<()> {
         console.line("No matching account.");
         return Ok(());
     };
-    console.line(format!("Account #{} ({})", user.id, user.email));
+    console.line(format!("Account #{} ({})", user.id, email));
     if console.confirm("Grant full platform access?").default(false).await? {
-        user.update().role("Owner").await?;
+        user.update()
+            .role_id(User::OWNER_ROLE_ID)
+            .active(true)
+            .pending_approval(false)
+            .await?;
         console.success("Owner access granted.");
     }
     Ok(())

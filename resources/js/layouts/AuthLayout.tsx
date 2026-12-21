@@ -1,6 +1,6 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import { Eye, EyeOff } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useState, type KeyboardEventHandler, type ReactNode } from 'react';
 import { Logo, usePlatform, Wordmark } from '../components/Logo';
 import { Theme } from './Theme';
 
@@ -13,7 +13,7 @@ export function AuthLayout({
 }: {
     title: string;
     heading?: string;
-    description: string;
+    description?: string;
     children: ReactNode;
     footer: ReactNode;
 }) {
@@ -30,7 +30,7 @@ export function AuthLayout({
                             <Wordmark />
                         </Link>
                         <h1 className="text-2xl font-semibold tracking-tight">{heading}</h1>
-                        <p className="mt-2 text-neutral-600 dark:text-neutral-300">{description}</p>
+                        {description && <p className="mt-2 text-neutral-600 dark:text-neutral-300">{description}</p>}
                     </header>
                     {status && (
                         <p role="status" className="text-center text-green-700 dark:text-green-400">
@@ -52,48 +52,75 @@ export function Field({
     autoFocus,
     forgot,
     email,
+    required = true,
+    domain,
+    feedback,
     defaultValue,
     onChange,
+    onKeyDown,
 }: {
-    name: 'name' | 'email' | 'password' | 'password_confirmation' | 'current_password';
+    name: 'employee_id' | 'name' | 'email' | 'password' | 'password_confirmation' | 'current_password';
     label: string;
     autoComplete: string;
     autoFocus?: boolean;
     forgot?: boolean;
     email?: string;
+    required?: boolean;
+    domain?: string;
+    feedback?: string;
     defaultValue?: string;
     onChange?: (value: string) => void;
+    onKeyDown?: KeyboardEventHandler<HTMLInputElement>;
 }) {
     const [shown, setShown] = useState(false);
+    const [fullEmail, setFullEmail] = useState(false);
     const password = name.includes('password');
-    const error = usePage().props.errors[name];
+    const serverError = usePage().props.errors[name];
+    const error = feedback ?? serverError;
     const Icon = shown ? EyeOff : Eye;
     return (
-        <div>
-            <div className="mb-2 flex justify-between font-medium leading-[18px]">
-                <label htmlFor={name}>{label}</label>
-                {forgot && (
-                    <Link className="auth-link" href="/forgot-password">
-                        Forgot your password?
-                    </Link>
-                )}
-            </div>
-            <div className="relative">
+        <div className="grid grid-cols-[1fr_auto] gap-y-2">
+            <label className="font-medium leading-[18px]" htmlFor={name}>
+                {label}
+            </label>
+            <div className="relative col-span-2 flex min-w-0">
                 <input
                     id={name}
                     name={name}
-                    type={password && !shown ? 'password' : name === 'email' ? 'email' : 'text'}
+                    type={password && !shown ? 'password' : name === 'email' && !domain ? 'email' : 'text'}
                     autoComplete={autoComplete}
                     autoFocus={autoFocus}
-                    required
+                    required={required}
                     readOnly={!!email}
                     defaultValue={email ?? defaultValue}
-                    onChange={(event) => onChange?.(event.target.value)}
-                    placeholder={name === 'name' ? 'Full name' : name === 'email' ? 'email@example.com' : label}
+                    onChange={(event) => {
+                        if (domain) setFullEmail(event.target.value.includes('@'));
+                        onChange?.(event.target.value);
+                    }}
+                    onKeyDown={onKeyDown}
+                    maxLength={name === 'employee_id' && autoComplete === 'off' ? 8 : undefined}
+                    inputMode={name === 'employee_id' && autoComplete === 'off' ? 'numeric' : undefined}
+                    placeholder={
+                        domain
+                            ? 'Knox ID'
+                            : name === 'name'
+                              ? 'Full name'
+                              : name === 'email'
+                                ? 'email@example.com'
+                                : label
+                    }
                     aria-invalid={!!error}
                     aria-describedby={error ? name + '-error' : undefined}
-                    className="h-10 w-full rounded-lg border border-neutral-300 bg-white pr-10 pl-3 shadow-xs outline-offset-2 placeholder:text-neutral-500 focus:outline-2 aria-invalid:border-red-500 dark:border-neutral-700 dark:bg-neutral-800 dark:placeholder:text-neutral-400"
+                    className={
+                        (domain && !fullEmail ? 'rounded-l-lg pr-2' : 'rounded-lg pr-10') +
+                        ' h-10 min-w-0 w-full border border-neutral-300 bg-white pl-3 shadow-xs outline-offset-2 placeholder:text-neutral-500 focus:outline-2 aria-invalid:border-red-500 dark:border-neutral-700 dark:bg-neutral-800 dark:placeholder:text-neutral-400'
+                    }
                 />
+                {domain && !fullEmail && (
+                    <span className="flex shrink-0 items-center rounded-r-lg border border-l-0 border-neutral-300 bg-neutral-100 px-3 text-sm dark:border-neutral-700 dark:bg-neutral-900">
+                        {domain}
+                    </span>
+                )}
                 {password && (
                     <button
                         type="button"
@@ -105,8 +132,13 @@ export function Field({
                     </button>
                 )}
             </div>
+            {forgot && (
+                <Link className="auth-link col-start-2 row-start-1 font-medium leading-[18px]" href="/forgot-password">
+                    Forgot your password?
+                </Link>
+            )}
             {error && (
-                <p id={name + '-error'} role="alert" className="mt-2 text-red-600 dark:text-red-400">
+                <p id={name + '-error'} role="alert" className="col-span-2 text-red-600 dark:text-red-400">
                     {error}
                 </p>
             )}

@@ -8,6 +8,7 @@ pub async fn index(Authenticated(user): Authenticated<User>) -> laravel::Result<
     if !access.branding && !access.directory && !access.resets {
         laravel::abort!(403);
     }
+    let mut roles = Role::all().await?;
     let mut users = Vec::new();
     if access.directory || access.resets {
         for member in User::query().order_by(User::name.asc()).get().await? {
@@ -15,16 +16,18 @@ pub async fn index(Authenticated(user): Authenticated<User>) -> laravel::Result<
                 "id": member.id,
                 "name": member.name,
                 "email": member.email,
-                "role": member.role.as_deref().unwrap_or("Member"),
-                "verified": member.email_verified_at.is_some(),
+                "role": roles.iter().find(|r|Some(r.id)==member.role_id).map_or("Member",|r|r.name.as_str()),
+                "employee_id":member.employee_id,
+                "active": member.active,
+                "pending_approval":member.pending_approval,
             }));
         }
     }
-    let roles = if access.owner { Role::all().await? } else { vec![] };
+    roles.retain(|r| access.owner && r.id != User::OWNER_ROLE_ID);
     Ok(inertia::render(
         "Administration",
         props! {
-            user => json!({"name":user.name,"email":user.email}),
+            user => json!({"name":user.name,"employee_id":user.employee_id,"email":user.email}),
             members => users,
             roles => roles
         },
@@ -183,13 +186,37 @@ pub mod assignments {
         let role = if form.role == "Member" {
             None
         } else {
-            if Role::first_where(Role::name.eq(&form.role)).await?.is_none() {
+            let Some(role) = Role::first_where(Role::name.eq(&form.role))
+                .await?
+                .filter(|r| r.id != User::OWNER_ROLE_ID)
+            else {
                 invalid!(role => "Select an existing role.");
-            }
-            Some(form.role)
+            };
+            Some(role.id)
         };
-        target.update().role(role).await?;
+        target.update().role_id(role).await?;
         Ok(redirect!(super::index).with("status", "User role updated."))
+    }
+}
+
+pub mod approvals {
+    use crate::models::User;
+    use laravel::prelude::*;
+    pub async fn update(
+        Authenticated(user): Authenticated<User>,
+        Params(id): Params<u64>,
+    ) -> laravel::Result<Redirect> {
+        if !user.owner() {
+            laravel::abort!(403);
+        }
+        let mut target = User::find_or_fail(id).await?;
+        let status = if target.pending_approval {
+            "Account approved."
+        } else {
+            "Account enabled."
+        };
+        target.update().active(true).pending_approval(false).await?;
+        Ok(redirect!(super::index).with("status", status))
     }
 }
 
@@ -206,7 +233,10 @@ pub mod resets {
             laravel::abort!(403);
         }
         let target = User::find_or_fail(id).await?;
-        passwords.send_reset_link(&target.email).await?;
+        let Some(email) = target.email else {
+            laravel::validation::invalid!(email => "This account has no email address.");
+        };
+        passwords.send_reset_link(&email).await?;
         Ok(redirect!(super::index).with(
             "status",
             "Reset link requested. Allow a minute before requesting another.",

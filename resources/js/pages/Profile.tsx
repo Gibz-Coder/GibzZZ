@@ -19,7 +19,7 @@ export default function Profile({ user }: { user: User }) {
     );
 }
 function ProfileForm({ user }: { user: User }) {
-    const [email, setEmail] = useState(user.email);
+    const [email, setEmail] = useState(user.email ?? '');
     return (
         <>
             <p className={muted}>Update your name and email address</p>
@@ -35,12 +35,13 @@ function ProfileForm({ user }: { user: User }) {
                         <Field name="name" label="Name" autoComplete="name" defaultValue={user.name} autoFocus />
                         <Field
                             name="email"
-                            label="Email"
+                            label="Email (optional)"
+                            required={false}
                             autoComplete="email"
-                            defaultValue={user.email}
+                            defaultValue={user.email ?? ''}
                             onChange={setEmail}
                         />
-                        {email.trim().toLowerCase() !== user.email && (
+                        {email.trim().toLowerCase() !== (user.email ?? '') && (
                             <Field name="current_password" label="Current password" autoComplete="current-password" />
                         )}
                         <div className="flex items-center gap-4">

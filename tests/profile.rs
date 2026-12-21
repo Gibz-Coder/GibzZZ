@@ -11,7 +11,7 @@ async fn profile_requires_authentication(app: Application) {
 }
 
 #[laravel::test]
-async fn editing_profile_preserves_verification_until_email_changes(app: Application) -> laravel::Result<()> {
+async fn editing_profile_keeps_login_method_in_sync(app: Application) -> laravel::Result<()> {
     let mut user = User::factory().create().await?;
     app.get(PROFILE)
         .acting_as(&user)
@@ -23,12 +23,12 @@ async fn editing_profile_preserves_verification_until_email_changes(app: Applica
         .missing("user.password");
     app.patch(PROFILE)
         .acting_as(&user)
-        .form([("name", "New Name"), ("email", user.email.as_str())])
+        .form([("name", "New Name"), ("email", user.email.as_deref().unwrap())])
         .await
         .assert_redirect_to(PROFILE);
     user.refresh().await?;
     assert_eq!(user.name, "New Name");
-    assert!(user.email_verified_at.is_some());
+    assert_eq!(user.login_method, "id,email");
     app.patch(PROFILE)
         .acting_as(&user)
         .form([
@@ -39,8 +39,16 @@ async fn editing_profile_preserves_verification_until_email_changes(app: Applica
         .await
         .assert_redirect_to(PROFILE);
     user.refresh().await?;
-    assert_eq!(user.email, "new@example.com");
-    assert!(user.email_verified_at.is_none());
+    assert_eq!(user.email.as_deref(), Some("new@example.com"));
+    assert_eq!(user.login_method, "id,email");
+    app.patch(PROFILE)
+        .acting_as(&user)
+        .form([("name", "New Name"), ("email", ""), ("current_password", "password")])
+        .await
+        .assert_redirect_to(PROFILE);
+    user.refresh().await?;
+    assert_eq!(user.email, None);
+    assert_eq!(user.login_method, "id");
     Ok(())
 }
 
@@ -50,7 +58,7 @@ async fn email_change_requires_a_unique_address_and_password(app: Application) -
     let original = user.email.clone();
     let other = User::factory().create().await?;
     for (email, password, field) in [
-        (other.email.as_str(), "password", "email"),
+        (other.email.as_deref().unwrap(), "password", "email"),
         ("new@example.com", "wrong", "current_password"),
         ("new@example.com", "", "current_password"),
     ] {

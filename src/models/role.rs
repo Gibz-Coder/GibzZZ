@@ -21,8 +21,10 @@ pub struct Access {
     pub resets: bool,
 }
 impl User {
+    // The initial migration creates the reserved owner role first.
+    pub const OWNER_ROLE_ID: u64 = 1;
     pub fn owner(&self) -> bool {
-        self.role.as_deref() == Some("Owner")
+        self.role_id == Some(Self::OWNER_ROLE_ID)
     }
     pub async fn access(&self) -> laravel::Result<Access> {
         if self.owner() {
@@ -33,8 +35,8 @@ impl User {
                 resets: true,
             });
         }
-        if let Some(name) = &self.role
-            && let Some(r) = Role::first_where(Role::name.eq(name)).await?
+        if let Some(id) = self.role_id
+            && let Some(r) = Role::find(id).await?
         {
             return Ok(Access {
                 owner: false,

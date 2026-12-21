@@ -4,7 +4,7 @@ import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Logo, Wordmark, usePlatform } from '../components/Logo';
 import { Theme, ThemeToggle } from './Theme';
 
-export type User = { name: string; email: string };
+export type User = { name: string; employee_id: string; email: string | null };
 
 function Account({ user, compact = false }: { user: User; compact?: boolean }) {
     const id = useId();
@@ -38,7 +38,7 @@ function Account({ user, compact = false }: { user: User; compact?: boolean }) {
                 className="fixed inset-auto top-12 right-3 w-60 rounded-xl border border-neutral-200 bg-white p-3 text-sm text-neutral-950 shadow-lg lg:top-auto lg:right-auto lg:bottom-16 lg:left-3 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white"
             >
                 <p className="truncate font-semibold">{user.name}</p>
-                <p className="truncate text-neutral-500 dark:text-neutral-400">{user.email}</p>
+                <p className="truncate text-neutral-500 dark:text-neutral-400">{user.email ?? user.employee_id}</p>
                 <Link
                     href="/settings/profile"
                     className="mt-2 flex items-center gap-2 rounded-md p-2 hover:bg-neutral-100 dark:hover:bg-neutral-800"

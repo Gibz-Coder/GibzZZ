@@ -2,7 +2,6 @@ use laravel::auth::Auth;
 use laravel::hash::Password;
 use laravel::inertia::{self, Inertia, Page, props};
 use laravel::prelude::*;
-use laravel::time::Timestamp;
 use laravel::validation::invalid;
 
 use crate::models::User;
@@ -10,7 +9,7 @@ use crate::models::User;
 pub async fn edit(Authenticated(user): Authenticated<User>) -> Page {
     inertia::render(
         "Profile",
-        props! {user=>serde_json::json!({"name":user.name,"email":user.email})},
+        props! {user=>serde_json::json!({"name":user.name,"employee_id":user.employee_id,"email":user.email})},
     )
 }
 
@@ -20,8 +19,8 @@ pub struct UpdateProfile {
     #[validate(required, max_length(255))]
     name: String,
     #[transform(lowercase)]
-    #[validate(required,email,max_length(255),unique(User::email,ignore = user))]
-    email: String,
+    #[validate(email,max_length(255),unique(User::email,ignore = user))]
+    email: Option<String>,
     #[validate(current_password)]
     current_password: Option<Password>,
 }
@@ -36,7 +35,9 @@ pub async fn update(
     }
     let mut update = user.update().name(&form.name);
     if changed {
-        update = update.email(&form.email).email_verified_at(None::<Timestamp>);
+        update = update
+            .login_method(if form.email.is_some() { "id,email" } else { "id" })
+            .email(form.email);
     }
     update.await?;
     Ok(redirect!(edit).with("status", "Profile updated."))

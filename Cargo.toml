@@ -10,6 +10,7 @@ publish = false
 name = "app"
 
 [dependencies]
+calamine = { version = "0.40.0", features = ["dates"] }
 laravel-rust = { version = "0.4", features = ["database-sqlite", "redis", "sqs"] }
 mimalloc = "0.1"
 serde = { version = "1", features = ["derive"] }

@@ -7,10 +7,24 @@ use laravel::time::Timestamp;
 #[derive(Authenticatable)]
 pub struct User {
     pub id: u64,
+    #[auth(username)]
+    pub employee_id: String,
+    pub role_id: Option<u64>,
     pub name: String,
-    pub email: String,
-    pub role: Option<String>,
-    pub email_verified_at: Option<Timestamp>,
+    pub gender: Option<String>,
+    pub email: Option<String>,
+    pub login_method: String,
+    pub department: Option<String>,
+    pub process: Option<String>,
+    pub group: Option<String>,
+    pub tribe: Option<String>,
+    pub bio: Option<String>,
+    pub active: bool,
+    #[default]
+    pub pending_approval: bool,
+    #[default]
+    pub must_change_password: bool,
+    pub avatar: Option<String>,
     #[serde(skip)]
     pub password: PasswordHash,
     #[serde(skip)]
@@ -27,18 +41,16 @@ impl UserFactory {
         create!(User {
             name: fake.name(),
             email: fake.unique().email(),
-            email_verified_at: laravel::now(),
+            employee_id: fake.alphanumeric(8),
+            active: true,
+            login_method: "id,email",
             password: "password",
         })
-    }
-
-    pub fn unverified(self) -> Self {
-        self.state(|user, _| user.email_verified_at(None::<Timestamp>))
     }
 }
 
 impl From<&User> for laravel::mail::Address {
     fn from(user: &User) -> Self {
-        laravel::mail::Address::new(&user.email).with_name(&user.name)
+        laravel::mail::Address::new(user.email.as_deref().unwrap_or_default()).with_name(&user.name)
     }
 }

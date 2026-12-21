@@ -6,7 +6,6 @@ export default function Login() {
         <AuthLayout
             title="Log in"
             heading="Log in to your account"
-            description="Enter your email and password below to log in"
             footer={
                 <>
                     Don&apos;t have an account?{' '}
@@ -19,7 +18,17 @@ export default function Login() {
             <Form action="/login" method="post" className="grid gap-6" resetOnError={['password']}>
                 {({ processing }) => (
                     <>
-                        <Field name="email" label="Email address" autoComplete="username" autoFocus />
+                        <Field
+                            name="employee_id"
+                            label="Employee ID or Knox ID"
+                            autoComplete="username"
+                            autoFocus
+                            onKeyDown={(event) => {
+                                if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
+                                event.preventDefault();
+                                event.currentTarget.form?.querySelector<HTMLInputElement>('#password')?.focus();
+                            }}
+                        />
                         <Field name="password" label="Password" autoComplete="current-password" forgot />
                         <label className="flex items-center gap-2 font-medium">
                             <input

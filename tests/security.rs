@@ -40,7 +40,7 @@ async fn password_change_requires_current_password_and_confirmation(app: Applica
             .assert_redirect_back_with_errors(&[field]);
     }
     app.post("/login")
-        .form([("email", user.email.as_str()), ("password", "password")])
+        .form([("email", user.email.as_deref().unwrap()), ("password", "password")])
         .await
         .assert_authenticated_as(&user);
     Ok(())
@@ -61,11 +61,14 @@ async fn password_change_keeps_current_session_and_replaces_credentials(app: App
         .assert_authenticated_as(&user);
     app.post("/login")
         .from("/login")
-        .form([("email", user.email.as_str()), ("password", "password")])
+        .form([("email", user.email.as_deref().unwrap()), ("password", "password")])
         .await
-        .assert_redirect_back_with_errors(&["email"]);
+        .assert_redirect_back_with_errors(&["password"]);
     app.post("/login")
-        .form([("email", user.email.as_str()), ("password", "New-password123!")])
+        .form([
+            ("email", user.email.as_deref().unwrap()),
+            ("password", "New-password123!"),
+        ])
         .await
         .assert_authenticated_as(&user);
     Ok(())

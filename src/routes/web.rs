@@ -9,7 +9,12 @@ pub fn routes(route: &mut Router) {
     route.get("/", welcome::show);
     route.middleware(RedirectIfAuthenticated).group(|route| {
         route.get("/login", sessions::create);
-        route.post("/login", sessions::store);
+        route
+            .post("/login", sessions::store)
+            .middleware(Throttle::per_minute(30).bucket("login"));
+        route
+            .get("/register/employees/{id}", registrations::show)
+            .middleware(Throttle::per_minute(15).bucket("employee-lookup"));
         route.get("/register", registrations::create);
         route
             .post("/register", registrations::store)
@@ -27,6 +32,7 @@ pub fn routes(route: &mut Router) {
         route.get("/administration", administration::index);
         route.put("/administration/branding", administration::branding::update);
         route.post("/administration/roles", administration::roles::store);
+        route.put("/administration/users/{id}/approval", administration::approvals::update);
         route.put("/administration/users/{id}", administration::assignments::update);
         route
             .post("/administration/resets/{id}", administration::resets::store)
