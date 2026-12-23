@@ -17,5 +17,6 @@
 /public/hot
 /storage/framework/sessions/
 /database/seeders/*.xlsx
+/database/seeders/*.txt
 /target
 Thumbs.db
