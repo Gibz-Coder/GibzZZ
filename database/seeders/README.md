@@ -7,7 +7,7 @@ Copy Excel cells B1:H through the last employee, including the header row. A1:H 
 The text file takes priority. If absent, the importer reads employee.xlsx instead. A malformed text file stops the import. Back up the database before updating the employee directory. On a deployed installation, run this from the folder containing the new executable and the existing .env.
 
 ~~~cmd
-GibzZZ.exe db:seed --force
+Laravel-Rust.exe db:seed --force
 ~~~
 
 For local development, run the following from the application root.

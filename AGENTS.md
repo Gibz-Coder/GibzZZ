@@ -53,6 +53,8 @@ This is a full-stack Laravel for Rust application with an Inertia + React + Type
 
 ## Commands
 
+- Keep the Cargo binary target named `Laravel-Rust` in `Cargo.toml`, independent of package and display names. Windows debug and release builds must produce `Laravel-Rust.exe`. Use `cargo build --release --locked` and package only `target/release/Laravel-Rust.exe` as the application executable. Use the same filename in deployment guides, worker commands and scheduled tasks.
+
 - Run tests: `cargo test` (filter by name, e.g. `cargo test posts`)
 - Run app commands: `laravel <command>` (e.g. `laravel route:list`, `laravel list`, `laravel migrate`), or `cargo run -- <command>` if the `laravel` CLI is not installed
 - Lint Rust: `cargo clippy --all-targets`

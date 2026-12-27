@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Windows builds now produce `Laravel-Rust.exe`. Update existing server, worker and scheduled task paths when deploying this build. The package and application display names stay unchanged.
+
 ## Laravel Rust 0.7.0 upgrade and employee account management
 
 Changes since `3cbe300`, the employee TXT seeder update.
