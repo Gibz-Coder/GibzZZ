@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Badge } from '../../components/ui/Feedback';
 import { QuickLinks } from '../../features/dashboard/QuickLinks';
 import { OperationsCore } from '../../features/dashboard/OperationsCore';
 import { AreaPanel, AreaDetails } from '../../features/dashboard/AreaPanel';
@@ -10,12 +11,17 @@ import type { User } from '../../types/user';
 export default function Dashboard({ user }: { user: User }) {
     const [selected, select] = useState<Area | null>(null);
     return (
-        <AppLayout title="Dashboard" user={user}>
+        <AppLayout
+            title="Dashboard Operational Overview"
+            user={user}
+            header={{ badge: <Badge tone="info">Sample data</Badge>, actions: <QuickLinks /> }}
+        >
             <div className="operations">
-                <QuickLinks />
                 <div className="operations-grid">
                     <OperationsCore select={select} />
-                    {areas.map(area => <AreaPanel key={area.name} area={area} select={select} />)}
+                    {areas.map((area) => (
+                        <AreaPanel key={area.name} area={area} select={select} />
+                    ))}
                     <StatusPanels />
                 </div>
                 {selected && <AreaDetails area={selected} close={() => select(null)} />}

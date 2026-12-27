@@ -1,14 +1,30 @@
+import type { ReactNode } from 'react';
 import { Menu } from 'lucide-react';
 import { ThemeToggle } from '../../components/ui/ThemeControls';
 import { UserMenu } from './UserMenu';
 import type { User } from '../../types/user';
-export function Header({ title, user, onOpen }: { title: string; user: User; onOpen: () => void }) {
+export type HeaderExtras = { badge?: ReactNode; actions?: ReactNode };
+export function Header({
+    title,
+    user,
+    onOpen,
+    extras,
+}: {
+    title: string;
+    user: User;
+    onOpen: () => void;
+    extras?: HeaderExtras;
+}) {
     return (
-        <header className="platform-header flex h-12 items-center gap-3 px-4 lg:px-6">
+        <header className="platform-header flex min-h-12 flex-wrap items-center gap-x-3 px-4 py-1 lg:px-6">
             <button className="lg:hidden" onClick={onOpen} aria-label="Open sidebar">
                 <Menu size={20} />
             </button>
-            <h1 className="grow font-semibold">{title}</h1>
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
+                <h1 className="font-semibold">{title}</h1>
+                {extras?.badge}
+            </div>
+            {extras?.actions}
             <div className="lg:hidden">
                 <UserMenu user={user} compact />
             </div>

@@ -12,14 +12,15 @@
 
 `dashboard::show` is the authenticated home route. It passes the current user's name, employee ID and email. Shared Inertia props supply the brand and role access. The page reads `users`, `roles` and `brands` through the session and shared middleware. It owns no separate table.
 
-## Navigation
+## Dashboard Operational Overview
 
-`layouts/AppLayout.tsx` and its `partials/` components manage the account menu, mobile navigation and `sidebar-collapsed` browser preference. `usePlatform` controls the Administration link. Handlers independently enforce permissions. The application wordmark links to the public welcome route.
+- The [dashboard module](../../resources/js/features/dashboard/) uses static sample data for a single illustrative day. [operations.ts](../../resources/js/features/dashboard/operations.ts) defines the four areas, metric tiles, ordered time series and breakdowns. [StatusPanels](../../resources/js/features/dashboard/StatusPanels.tsx) holds fictional activity, alerts and connections. The dashboard sends no monitoring requests, checks no equipment and makes no database changes. Keep **Sample data** visible until authorized data sources replace all examples.
+- [OperationsCore](../../resources/js/features/dashboard/OperationsCore.tsx) draws the circuit locally with SVG. The four HTML buttons and **View details** select the same area and open [AreaDetails](../../resources/js/features/dashboard/AreaPanel.tsx). The center uses the shared theme logo and wordmark and links to `/`. The welcome page retains its cover banner.
+- [Charts](../../resources/js/features/dashboard/Charts.tsx) plots hourly output and targets in thousands of pieces. Attainment is output divided by target, expressed as a percentage. The other areas use percentages sampled at three-hour intervals. Machine counts determine the running share. Defects and shifts use percentage shares. Detail tables expose the readings without requiring a pointer.
+- [Dashboard CSS](../../resources/css/dashboard.css) uses container widths to switch between three, two and one column. The circuit respects reduced motion. The [design system](../design-system.md) supplies theme tokens and the shared panel, dialog, badge and table styles.
 
-## Verification
+## Navigation and verification
 
-Check guest redirects in `tests/auth.rs` and permissions in `tests/administration.rs`. Refresh after collapsing the sidebar and check mobile navigation.
+[AppLayout](../../resources/js/layouts/AppLayout.tsx) accepts optional header content. [QuickLinks](../../resources/js/features/dashboard/QuickLinks.tsx) uses `usePlatform` to show Administration only with access. Server handlers independently enforce permissions. Sidebar preferences and personal settings keep their existing behavior.
 
-## Shared interface
-
-Quick links use the shared panel style. AppLayout supplies responsive padding and the mobile navigation drawer. See the [design system](../design-system.md).
+Check guest redirects in `tests/auth.rs` and permissions in `tests/administration.rs`. Check both sidebar states and mobile widths, all palettes, both modes and keyboard focus on close. Open each node and verify the same rows as the panel action. Expand and collapse both feeds and confirm the center link returns to Welcome. Reloading clears the selected area and expanded feeds.

@@ -18,6 +18,8 @@ Choose the appropriate layout and leave navigation, brand assets, page padding a
 
 Use native dialog methods with Modal, give it an accessible name and support Escape and cancel. Keep the account drawer separate. Use Inertia links for navigation, with the shared primary or secondary class when presented as actions.
 
+Use the optional `header` prop of [AppLayout](../resources/js/layouts/AppLayout.tsx) for a page-specific badge and actions. Keep a single page title. Let shortcuts wrap on small screens and preserve the shared divider and theme toggle.
+
 ## Tokens and themes
 
 [Tokens](../resources/css/tokens.css) define 3px details, 4px controls and 6px panels. Default controls are 36px, compact groups 32px and spacious authentication forms 40px. These are minimum heights so text can wrap. Buttons also accept a size override. Body text uses 14px, compact and table text 13px, table headers 11px, page headings 20px and section headings 16px at normal browser settings.

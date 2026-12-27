@@ -2,7 +2,22 @@
 
 [Manual index](../README.md)
 
-After signing in, choose **Dashboard** from the sidebar. Use the shortcuts below the welcome banner.
+After signing in, choose **Dashboard** from the sidebar. The **Dashboard Operational Overview** shows a sample day. While **Sample data** is visible, all readings, activity, alerts and connection states are examples. Use your plant systems for current information.
+
+## Explore an area
+
+Select **Production**, **Quality**, **Equipment** or **Manpower** around the central chip. Each panel also has a **View details** button that opens the same table. Use **Close** or Escape to return.
+
+- **Production** compares hourly output with the target. A value of 820k means 820,000 pieces.
+- **Quality** shows defect categories and the QC LRR trend.
+- **Equipment** shows machine counts and utilization.
+- **Manpower** shows shift distribution and operator utilization.
+
+Point at a trend to read its value or use the table with your keyboard. Select **View all** under **Recent activity** or **Needs your attention** to expand the list. Choose **Show less** to collapse it. **Tools connected** shows example connection states.
+
+## Account shortcuts
+
+The main header places these shortcuts before the divider and theme toggle. On smaller screens, they appear below the title.
 
 | Shortcut | What you can do |
 | --- | --- |

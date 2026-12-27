@@ -2,12 +2,22 @@ import { Head } from '@inertiajs/react';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { usePlatform } from '../hooks/usePlatform';
 import { Theme } from '../providers/ThemeProvider';
-import { Header } from './partials/Header';
+import { Header, type HeaderExtras } from './partials/Header';
 import { Sidebar } from './partials/Sidebar';
 import type { User } from '../types/user';
 const sidebarKey = 'sidebar-collapsed';
 
-export function AppLayout({ user, children, title }: { user: User; children: ReactNode; title: string }) {
+export function AppLayout({
+    user,
+    children,
+    title,
+    header,
+}: {
+    user: User;
+    children: ReactNode;
+    title: string;
+    header?: HeaderExtras;
+}) {
     const { brand } = usePlatform();
     const [collapsed, setCollapsed] = useState(false);
     const drawer = useRef<HTMLDialogElement>(null);
@@ -39,7 +49,7 @@ export function AppLayout({ user, children, title }: { user: User; children: Rea
                     <Sidebar user={user} mobile toggle={() => drawer.current?.close()} />
                 </dialog>
                 <div className="flex min-w-0 flex-1 flex-col">
-                    <Header title={title} user={user} onOpen={() => drawer.current?.showModal()} />
+                    <Header extras={header} title={title} user={user} onOpen={() => drawer.current?.showModal()} />
                     <main className="flex flex-1 flex-col p-4 lg:p-6">{children}</main>
                 </div>
             </div>

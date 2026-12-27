@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Replaced the dashboard banner with an offline operations diagram, four interactive metric panels, detail tables, activity, alerts and connection examples. All operational readings are labeled sample data.
+- Moved the dashboard title and account shortcuts into the main header and retained permission checks for Administration.
+
 - Windows builds now produce `Laravel-Rust.exe`. Update existing server, worker and scheduled task paths when deploying this build. The package and application display names stay unchanged.
 
 ## Laravel Rust 0.7.0 upgrade and employee account management
