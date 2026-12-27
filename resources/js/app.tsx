@@ -1,6 +1,10 @@
 import '../css/app.css';
 import { createInertiaApp, router } from '@inertiajs/react';
 
+import { installAlerts } from './lib/alerts';
+
+if (typeof window !== 'undefined') installAlerts();
+
 void createInertiaApp({
     serverHead: true,
     progress: {

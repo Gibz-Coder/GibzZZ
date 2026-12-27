@@ -14,10 +14,10 @@ export function Directory({ roles, reset }: { roles: Role[]; reset: boolean }) {
     const [busy, setBusy] = useState(false);
     const { query, setQuery, page, setPage, data, failed, reload } = useDirectory(reset);
     const members = data?.members ?? [];
-    const [review, setReview] = useState<{ member: Member; reject: boolean } | null>(null);
+    const [review, setReview] = useState<Member | null>(null);
     return (
         <>
-            {review && <ResetApproval member={review.member} reject={review.reject} close={() => setReview(null)} />}
+            {review && <ResetApproval member={review} close={() => setReview(null)} />}
             <div className="panel-head">
                 <div>
                     <h2>
@@ -72,7 +72,12 @@ export function Directory({ roles, reset }: { roles: Role[]; reset: boolean }) {
                             </td>
                             <td>
                                 {reset ? (
-                                    <ResetActions member={m} onReview={(reject) => setReview({ member: m, reject })} />
+                                    <ResetActions
+                                        member={m}
+                                        busy={busy}
+                                        setBusy={setBusy}
+                                        onReview={() => setReview(m)}
+                                    />
                                 ) : (
                                     <AccountStatus m={m} busy={busy} setBusy={setBusy} />
                                 )}

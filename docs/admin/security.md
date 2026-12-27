@@ -22,4 +22,6 @@ Run `cargo test --test security`. Check guest denial, incorrect current password
 
 ## Shared interface
 
+The shared [SweetAlert2 listener](../../resources/js/lib/alerts.ts) displays the server status once. Keep validation errors on the relevant fields.
+
 Field and Button use the standard control size. Save follows the current primary color. See the [design system](../design-system.md).

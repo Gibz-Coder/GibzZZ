@@ -24,4 +24,6 @@ Run `cargo test --test auth`. Cover leading zeros, ambiguous prefixes, wrong pas
 
 ## Shared interface
 
+The shared [SweetAlert2 listener](../../resources/js/lib/alerts.ts) displays the server status once. Keep validation errors on the relevant fields.
+
 AuthLayout, Field, Checkbox and Submit share the spacious control size and theme. See the [design system](../design-system.md).

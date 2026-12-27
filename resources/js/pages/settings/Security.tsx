@@ -16,7 +16,7 @@ export default function Security({ user }: { user: User }) {
                 resetOnError
                 options={{ preserveScroll: true }}
             >
-                {({ processing, recentlySuccessful }) => (
+                {({ processing }) => (
                     <>
                         <input
                             type="hidden"
@@ -31,7 +31,6 @@ export default function Security({ user }: { user: User }) {
                             <Button type="submit" disabled={processing}>
                                 Save
                             </Button>
-                            {recentlySuccessful && <span role="status">Password updated.</span>}
                         </div>
                     </>
                 )}

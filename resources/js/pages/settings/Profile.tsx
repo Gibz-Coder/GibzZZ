@@ -30,7 +30,7 @@ function ProfileForm({ user }: { user: User }) {
                 resetOnError={['current_password']}
                 options={{ preserveScroll: true }}
             >
-                {({ processing, recentlySuccessful }) => (
+                {({ processing }) => (
                     <>
                         <Field name="name" label="Name" autoComplete="name" defaultValue={user.name} autoFocus />
                         <Field
@@ -48,7 +48,6 @@ function ProfileForm({ user }: { user: User }) {
                             <Button type="submit" disabled={processing}>
                                 Save
                             </Button>
-                            {recentlySuccessful && <span role="status">Profile updated.</span>}
                         </div>
                     </>
                 )}

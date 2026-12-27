@@ -22,4 +22,6 @@ Run `cargo test --test profile`. Include name-only changes, duplicate email, rem
 
 ## Shared interface
 
+The shared [SweetAlert2 listener](../../resources/js/lib/alerts.ts) displays the server status once. Keep validation errors on the relevant fields.
+
 Use the standard Button for Save and the danger variant for deletion. Modal keeps native dialog focus and cancellation. See the [design system](../design-system.md).

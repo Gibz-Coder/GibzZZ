@@ -12,4 +12,4 @@ You stay signed in here. Other devices will need the new password. If saving fai
 
 If you have forgotten your password, use [Forgot password](forgot-password.md) from the login page.
 
-After choosing **Save**, look for the password update confirmation before leaving the page.
+After choosing **Save**, look for the **Password updated.** notification before leaving the page.

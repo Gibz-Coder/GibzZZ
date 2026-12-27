@@ -1,3 +1,4 @@
+import { showErrors } from '../../lib/alerts';
 import { Field } from '../../components/ui/Field';
 import { DataTable } from '../../components/tables/DataTable';
 import { Checkbox, Input } from '../../components/ui/Controls';
@@ -100,6 +101,9 @@ export function RolesPermissions({ roles, counts }: { roles: Role[]; counts: Rec
                         {
                             preserveScroll: true,
                             onSuccess: () => start(empty),
+                            onError: ({ password: _password, ...errors }) => {
+                                if (Object.keys(errors).length) showErrors(errors);
+                            },
                             onFinish: () => {
                                 field.value = '';
                                 setBusy(false);

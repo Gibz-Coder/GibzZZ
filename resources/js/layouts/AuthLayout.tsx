@@ -1,5 +1,4 @@
-import { Alert } from '../components/ui/Feedback';
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 
 import { type ReactNode } from 'react';
 import { Logo } from '../components/branding/Logo';
@@ -21,7 +20,6 @@ export function AuthLayout({
     footer: ReactNode;
 }) {
     const { brand } = usePlatform();
-    const { status } = usePage<{ status?: string }>().props;
     return (
         <Theme>
             <Head title={title + ' - ' + brand.name} />
@@ -35,7 +33,6 @@ export function AuthLayout({
                         <h1 className="page-title">{heading}</h1>
                         {description && <p className="mt-2 muted">{description}</p>}
                     </header>
-                    {status && <Alert tone="success">{status}</Alert>}
                     {children}
                     <p className="text-center muted">{footer}</p>
                 </div>

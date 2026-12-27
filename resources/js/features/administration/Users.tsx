@@ -1,3 +1,4 @@
+import { confirmAction, showErrors } from '../../lib/alerts';
 import { Badge } from '../../components/ui/Feedback';
 import { Select } from '../../components/ui/Controls';
 import { Button } from '../../components/ui/Button';
@@ -12,14 +13,20 @@ export function RoleSelect({ m, roles, busy, setBusy }: Props & { roles: Role[] 
             className="role-select"
             aria-label={'Role for ' + m.name}
             value={m.role}
-            onChange={(e) => {
+            onChange={async (e) => {
                 const role = e.target.value;
-                if (window.confirm('Assign ' + role + ' to ' + m.name + '?')) {
+                if (
+                    await confirmAction({
+                        title: 'Change role?',
+                        message: 'Assign ' + role + ' to ' + m.name + ' (' + m.employee_id + ')?',
+                        action: 'Assign role',
+                    })
+                ) {
                     setBusy(true);
                     router.put(
                         '/administration/users/' + m.id,
                         { role },
-                        { preserveScroll: true, onFinish: () => setBusy(false) },
+                        { preserveScroll: true, onError: showErrors, onFinish: () => setBusy(false) },
                     );
                 }
             }}
@@ -43,11 +50,14 @@ export function AccountStatus({ m, busy, setBusy }: Props) {
             {access.owner && (
                 <Button
                     disabled={busy}
-                    onClick={() => {
+                    onClick={async () => {
+                        const action = m.pending_approval ? 'Approve' : 'Enable';
                         if (
-                            window.confirm(
-                                (m.pending_approval ? 'Approve ' : 'Enable ') + m.name + ' (' + m.employee_id + ')?',
-                            )
+                            await confirmAction({
+                                title: action + ' account?',
+                                message: m.name + ' (' + m.employee_id + ')',
+                                action,
+                            })
                         ) {
                             setBusy(true);
                             router.put(
@@ -55,6 +65,7 @@ export function AccountStatus({ m, busy, setBusy }: Props) {
                                 {},
                                 {
                                     preserveScroll: true,
+                                    onError: showErrors,
                                     onFinish: () => setBusy(false),
                                 },
                             );

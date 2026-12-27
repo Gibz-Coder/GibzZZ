@@ -10,6 +10,8 @@ Choose **Log in** on the welcome page. Your account must be approved and active.
 
 You return to the page you originally requested or the dashboard. If you received a temporary password, [change it first](reset-password.md).
 
+After registration or password recovery, a notification gives the next step. A new account or a password reset request needs administrator approval.
+
 ## If you cannot sign in
 
 - If your Knox ID matches more than one account, enter your full email address or employee ID.

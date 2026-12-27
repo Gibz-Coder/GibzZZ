@@ -1,0 +1,55 @@
+div.swal2-container[data-palette] {
+    --control-height: var(--height-standard);
+    --swal2-color: var(--foreground);
+    --swal2-background: var(--surface);
+    --swal2-border: 1px solid var(--divider);
+    --swal2-border-radius: var(--radius-panel);
+    --swal2-timer-progress-bar-background: var(--tone);
+    --swal2-close-button-color: var(--muted);
+    --swal2-width: 26rem;
+    --swal2-icon-zoom: 0.7;
+    --swal2-outline: 0 0 0 2px var(--tone);
+    font-family: var(--font-sans);
+}
+div.swal2-container[data-palette] .swal2-popup {
+    background: var(--surface);
+    color: var(--foreground);
+    font-size: var(--size-body);
+    overflow-wrap: anywhere;
+}
+div.swal2-container[data-palette] .swal2-title {
+    font-size: var(--size-page);
+    line-height: 1.3;
+}
+div.swal2-container[data-palette] .swal2-toast .swal2-title {
+    font-size: var(--size-body);
+    font-weight: 600;
+}
+div.swal2-container[data-palette] .swal2-html-container {
+    font-size: var(--size-body);
+    color: var(--muted);
+}
+div.swal2-container[data-palette] .swal2-actions {
+    gap: 8px;
+}
+div.swal2-container[data-palette] .swal2-actions button {
+    min-height: var(--height-standard);
+    padding-inline: 14px;
+}
+div.swal2-container[data-palette] button:focus-visible {
+    outline: 2px solid var(--tone);
+    outline-offset: 2px;
+}
+body.swal2-toast-shown div.swal2-container[data-palette] {
+    width: min(25rem, 100vw);
+}
+div.swal2-container[data-palette] .swal2-success :is([class^='swal2-success-circular-line'], .swal2-success-fix) {
+    background-color: var(--surface) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+    div.swal2-container[data-palette],
+    div.swal2-container[data-palette] * {
+        animation: none !important;
+        transition: none !important;
+    }
+}

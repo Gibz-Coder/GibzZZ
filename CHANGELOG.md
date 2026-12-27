@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Bundled SweetAlert2 locally for themed success messages and action errors. Added confirmation dialogs for assigning roles, approving or enabling accounts and rejecting password reset requests. Password entry and field errors stay in context.
+- Added guidance for phones, tablets, desktops and TVs, concise labels and shared notifications. Updated the locked es-toolkit and semver dependencies after npm audit flagged older versions.
+
 - Replaced the dashboard banner with an offline operations diagram, four interactive metric panels, detail tables, activity, alerts and connection examples. All operational readings are labeled sample data.
 - Moved the dashboard title and account shortcuts into the main header and retained permission checks for Administration.
 

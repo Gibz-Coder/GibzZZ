@@ -6,7 +6,7 @@ Choose **Profile** on the dashboard or open **Settings → Profile** from the ac
 
 1. Edit **Name** or **Email (optional)**. Use your full email address here.
 2. If you add, change or remove an email address, enter your current password.
-3. Choose **Save** and look for **Profile updated.**
+3. Choose **Save** and look for the **Profile updated.** notification.
 
 Removing your email leaves employee-ID sign-in available. If an address is already taken, verify the spelling or ask your administrator for help.
 

@@ -1,8 +1,10 @@
 @import 'tailwindcss';
+@import 'sweetalert2/dist/sweetalert2.min.css';
 @import './tokens.css';
 @import './themes.css';
 @import './components.css';
 @import './dashboard.css';
+@import './alerts.css';
 
 @source '../js';
 

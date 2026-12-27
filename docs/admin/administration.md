@@ -49,4 +49,4 @@ Run `cargo test --test administration` and `cargo test --test auth`. Exercise pe
 
 ## Shared interface
 
-The compact container supplies 32px controls. Tabs, Card, Alert, DataTable, Badge and Modal provide common interaction and feedback styles. See the [design system](../design-system.md).
+The compact container supplies 32px controls. SweetAlert2 confirms role assignments, account approvals, enabling and reset rejection. Cancellation sends no request. Rejection submits the original timestamp with DELETE. Approval options stay in Modal. The shared status listener shows successful changes. Account action failures use error notifications, while password validation stays inline. See the [design system](../design-system.md).
