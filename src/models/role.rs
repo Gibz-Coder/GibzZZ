@@ -1,5 +1,5 @@
 use super::User;
-use laravel::model::model;
+use laravel::model::{HasMany, model};
 use laravel::time::Timestamp;
 
 #[model]
@@ -11,6 +11,8 @@ pub struct Role {
     pub resets: bool,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
+    #[has_many]
+    pub users: HasMany<User>,
 }
 
 #[derive(Default, serde::Serialize)]

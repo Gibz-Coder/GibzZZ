@@ -5,7 +5,7 @@ use laravel::prelude::*;
 #[laravel::auth::page(home)]
 pub async fn show(Authenticated(user): Authenticated<User>) -> Page {
     inertia::render(
-        "Dashboard",
+        "dashboard/Index",
         props! { user => serde_json::json!({"name":user.name,"employee_id":user.employee_id,"email":user.email}) },
     )
 }

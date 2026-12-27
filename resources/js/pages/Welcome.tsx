@@ -1,7 +1,10 @@
 import { Head, Link } from '@inertiajs/react';
 import { ArrowRight, ScanLine } from 'lucide-react';
-import { CoverArt, Logo, Wordmark, usePlatform } from '../components/Logo';
-import { Theme, ThemeToggle } from '../layouts/Theme';
+import { CoverArt, Logo } from '../components/branding/Logo';
+import { Wordmark } from '../components/branding/Wordmark';
+import { usePlatform } from '../hooks/usePlatform';
+import { Theme } from '../providers/ThemeProvider';
+import { ThemeToggle } from '../components/ui/ThemeControls';
 export default function Welcome({ authenticated }: { authenticated: boolean }) {
     const { brand } = usePlatform();
     return (

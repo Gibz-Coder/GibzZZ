@@ -18,7 +18,7 @@ async fn editing_profile_keeps_login_method_in_sync(app: Application) -> laravel
         .await
         .assert_ok()
         .assert_inertia()
-        .component("Profile")
+        .component("settings/Profile")
         .has("user.email")
         .missing("user.password");
     app.patch(PROFILE)

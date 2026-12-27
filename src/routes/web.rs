@@ -19,23 +19,32 @@ pub fn routes(route: &mut Router) {
         route
             .post("/register", registrations::store)
             .middleware(Throttle::per_minute(5).bucket("register"));
+        route
+            .get("/forgot-password/employees/{id}", passwords::show)
+            .middleware(Throttle::per_minute(10).bucket("reset-lookup"));
         route.get("/forgot-password", passwords::show_forgot_password);
         route
-            .post("/forgot-password", passwords::send_reset_link)
+            .post("/forgot-password", passwords::store)
             .middleware(Throttle::per_minute(5).bucket("forgot"));
-        route.get("/reset-password/{token}", passwords::show_reset_password);
+        route.get("/reset-password", passwords::edit);
         route
-            .post("/reset-password", passwords::reset_password)
+            .post("/reset-password", passwords::update)
             .middleware(Throttle::per_minute(5).bucket("reset"));
     });
     route.middleware(Authenticate).group(|route| {
         route.get("/administration", administration::index);
+        route.get("/administration/directory/{view}", administration::directory::index);
         route.put("/administration/branding", administration::branding::update);
-        route.post("/administration/roles", administration::roles::store);
+        route
+            .post("/administration/roles", administration::roles::store)
+            .middleware(Throttle::per_minute(5).bucket("role-confirmation"));
         route.put("/administration/users/{id}/approval", administration::approvals::update);
         route.put("/administration/users/{id}", administration::assignments::update);
         route
             .post("/administration/resets/{id}", administration::resets::store)
+            .middleware(Throttle::per_minute(5).bucket("admin-resets"));
+        route
+            .delete("/administration/resets/{id}", administration::resets::destroy)
             .middleware(Throttle::per_minute(5).bucket("admin-resets"));
         route.get("/dashboard", dashboard::show);
         route.get("/settings/profile", profile::edit);

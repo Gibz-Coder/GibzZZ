@@ -1,6 +1,4 @@
 use app::models::User;
-use laravel::auth::ResetPasswordEmail;
-use laravel::mail;
 use laravel::testing::prelude::*;
 
 #[laravel::test]
@@ -9,7 +7,6 @@ async fn guests_can_view_auth_forms_but_not_the_dashboard(app: Application) {
         ("/login", "auth/Login"),
         ("/register", "auth/Register"),
         ("/forgot-password", "auth/ForgotPassword"),
-        ("/reset-password/token?email=test@example.com", "auth/ResetPassword"),
     ] {
         app.get(path).await.assert_ok().assert_inertia().component(component);
     }
@@ -98,7 +95,7 @@ async fn registration_uses_directory_and_requires_approval(app: Application) -> 
         .await
         .assert_ok()
         .assert_inertia()
-        .component("Dashboard")
+        .component("dashboard/Index")
         .has("user.name")
         .missing("user.password");
     app.get("/login")
@@ -176,30 +173,106 @@ async fn login_checks_credentials(app: Application) -> laravel::Result<()> {
 }
 
 #[laravel::test]
-async fn users_can_reset_their_password(app: Application) -> laravel::Result<()> {
-    let mail = mail::fake();
-    let user = User::factory().create().await?;
+async fn employee_reset_requires_hire_date_approval_and_first_login_change(app: Application) -> laravel::Result<()> {
+    use app::models::Employee;
+    use laravel::model::create;
+    let owner = User::first_where(User::employee_id.eq("90000001")).await?.unwrap();
+    let id = "00123456";
+    let date = "2022-09-07";
+    create!(Employee {
+        employee_id: id,
+        employee_name: "Test Member",
+        date_hired: date.parse::<laravel::time::civil::Date>()?
+    })
+    .await?;
+    let user = create!(User {
+        employee_id: id,
+        name: "Test Member",
+        login_method: "id",
+        active: true,
+        password: "original-password"
+    })
+    .await?;
+    let approve = format!("/administration/resets/{}", user.id);
+    app.get("/forgot-password/employees/00123456")
+        .await
+        .assert_json(json!({"name":"Test Member"}));
+    app.post(&approve)
+        .acting_as(&owner)
+        .from("/administration")
+        .await
+        .assert_redirect_back_with_errors(&["employee_id"]);
+    let request = [("employee_id", id), ("date_hired", date)];
     app.post("/forgot-password")
         .from("/forgot-password")
-        .form([("email", user.email.as_deref().unwrap())])
+        .form([("employee_id", id), ("date_hired", "2022-09-08")])
         .await
-        .assert_redirect_back_without_errors();
-    let emails = mail.queued::<ResetPasswordEmail>();
-    let token = &emails[0].mailable().token;
-    app.post("/reset-password")
-        .form([
-            ("token", token.as_str()),
-            ("email", user.email.as_deref().unwrap()),
-            ("password", "New-password123!"),
-            ("password_confirmation", "New-password123!"),
-        ])
+        .assert_redirect_back_with_errors(&["date_hired"]);
+    assert!(User::find_or_fail(user.id).await?.reset_requested_at.is_none());
+    app.post("/forgot-password")
+        .form(request)
         .await
         .assert_redirect_to("/login");
+    app.post("/forgot-password")
+        .from("/forgot-password")
+        .form(request)
+        .await
+        .assert_redirect_back_with_errors(&["employee_id"]);
+    app.post(&approve).acting_as(&user).await.assert_forbidden();
     app.post("/login")
-        .form([
-            ("email", user.email.as_deref().unwrap()),
-            ("password", "New-password123!"),
-        ])
+        .form([("employee_id", id), ("password", "original-password")])
+        .await
+        .assert_authenticated_as(&user);
+    app.post(&approve)
+        .acting_as(&owner)
+        .await
+        .assert_redirect_to("/administration");
+    let temp = User::find_or_fail(user.id).await?;
+    assert!(temp.must_change_password && temp.reset_requested_at.is_none());
+    app.get("/reset-password").await.assert_redirect_to("/login");
+    let new_password = "New-password123!";
+    let change = [
+        ("date_hired", date),
+        ("password", new_password),
+        ("password_confirmation", new_password),
+    ];
+    app.post("/reset-password")
+        .from("/login")
+        .form(change)
+        .await
+        .assert_redirect_back_with_errors(&["date_hired"]);
+    let login = app
+        .post("/login")
+        .form([("employee_id", id), ("password", id), ("remember", "1")])
+        .await;
+    login
+        .assert_session_present("password_change")
+        .assert_redirect_to("/reset-password")
+        .assert_guest();
+    app.get("/dashboard")
+        .with_cookies_from(&login)
+        .await
+        .assert_redirect_to("/login");
+    app.get("/reset-password")
+        .with_cookies_from(&login)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("auth/ResetPassword");
+    app.post("/reset-password")
+        .with_cookies_from(&login)
+        .from("/reset-password")
+        .form([("date_hired", date), ("password", id), ("password_confirmation", id)])
+        .await
+        .assert_redirect_back_with_errors(&["password"]);
+    app.post("/reset-password")
+        .with_cookies_from(&login)
+        .form(change)
+        .await
+        .assert_redirect_to("/login");
+    assert!(!User::find_or_fail(user.id).await?.must_change_password);
+    app.post("/login")
+        .form([("employee_id", id), ("password", new_password)])
         .await
         .assert_authenticated_as(&user);
     Ok(())
@@ -285,9 +358,37 @@ async fn login_distinguishes_unknown_id_wrong_password_and_throttling(app: Appli
     app.post("/login")
         .json(json!({"employee_id":"90000001","password":"test-only-password"}))
         .await
-        .assert_status(422)
+        .assert_status(429)
         .assert_json_path_where("errors.employee_id.0", |message: String| {
             message.starts_with("Too many login attempts")
         })
         .assert_guest();
+}
+
+#[laravel::test]
+async fn expired_temporary_password_does_not_grant_access(app: Application) -> laravel::Result<()> {
+    use laravel::model::create;
+    use laravel::time::{Dates, ToSpan};
+    let id = "00887766";
+    create!(User {
+        employee_id: id,
+        name: "Expired",
+        login_method: "id",
+        active: true,
+        password: id,
+        must_change_password: true,
+        reset_approved_at: laravel::now().minus(31.minutes()).timestamp()
+    })
+    .await?;
+    app.post("/login")
+        .json(json!({"employee_id":id,"password":id}))
+        .await
+        .assert_status(422)
+        .assert_guest()
+        .assert_session_missing("password_change")
+        .assert_json_path(
+            "errors.password.0",
+            "Your temporary password expired. Request another reset.",
+        );
+    Ok(())
 }

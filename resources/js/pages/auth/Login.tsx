@@ -1,5 +1,8 @@
+import { Checkbox } from '../../components/ui/Controls';
 import { Form, Link } from '@inertiajs/react';
-import { AuthLayout, Field, Submit } from '../../layouts/AuthLayout';
+import { AuthLayout } from '../../layouts/AuthLayout';
+import { Field } from '../../components/ui/Field';
+import { Submit } from '../../components/ui/Submit';
 
 export default function Login() {
     return (
@@ -31,12 +34,7 @@ export default function Login() {
                         />
                         <Field name="password" label="Password" autoComplete="current-password" forgot />
                         <label className="flex items-center gap-2 font-medium">
-                            <input
-                                type="checkbox"
-                                name="remember"
-                                value="1"
-                                className="size-[18px] accent-neutral-500"
-                            />
+                            <Checkbox name="remember" value="1" />
                             Remember me
                         </label>
                         <Submit processing={processing}>Log in</Submit>

@@ -1,0 +1,99 @@
+[data-palette] {
+    --ink: var(--accent);
+    --tone: var(--accent);
+    --canvas: color-mix(in srgb, var(--accent) 4%, white);
+    --surface: white;
+    --line: color-mix(in srgb, var(--accent) 10%, #ebebeb);
+    --muted: color-mix(in srgb, var(--accent) 15%, #636363);
+    --color-neutral-950: color-mix(in srgb, var(--accent) 21%, #101010);
+    --color-neutral-200: var(--line);
+    --color-neutral-100: color-mix(in srgb, var(--accent) 8%, white);
+    --color-neutral-50: var(--surface);
+    accent-color: var(--accent);
+    --hero-base: white;
+    --hero-tint: color-mix(in srgb, var(--accent) 58%, white);
+}
+.light[data-palette='default'] {
+    --canvas: white;
+    --line: #e5e5e5;
+    --muted: #525252;
+    --color-neutral-50: #fafafa;
+    --color-neutral-100: #f5f5f5;
+    --color-neutral-950: #0a0a0a;
+}
+.dark[data-palette],
+.dark [data-palette]:not(.light) {
+    --tone: var(--bright);
+    --hero-base: #060606;
+    --hero-tint: color-mix(in srgb, var(--accent) 54%, black);
+    --canvas: color-mix(in srgb, var(--accent) 15%, #060606);
+    --surface: color-mix(in srgb, var(--accent) 21%, #101010);
+    --line: color-mix(in srgb, var(--accent) 27%, #282828);
+    --muted: color-mix(in srgb, var(--bright) 24%, #b3b3b3);
+    --color-neutral-950: var(--canvas);
+    --color-neutral-900: var(--surface);
+    --color-neutral-800: color-mix(in srgb, var(--accent) 30%, #1c1c1c);
+    --color-neutral-700: color-mix(in srgb, var(--accent) 34%, #393939);
+    --color-neutral-600: color-mix(in srgb, var(--accent) 26%, #515151);
+    --color-neutral-400: var(--muted);
+    --color-neutral-300: color-mix(in srgb, var(--bright) 20%, #ccc);
+}
+.dark[data-palette='default'] {
+    --surface: #171717;
+    --line: #262626;
+    --canvas: #0a0a0a;
+    --muted: #a3a3a3;
+    --color-neutral-800: #262626;
+    --color-neutral-700: #404040;
+    --color-neutral-600: #525252;
+    --color-neutral-300: #d4d4d4;
+}
+.light[data-palette] {
+    --sidebar: color-mix(in srgb, var(--accent) 10%, white);
+    --header: color-mix(in srgb, var(--accent) 2%, white);
+    --divider: color-mix(in srgb, var(--accent) 17%, #ddd);
+}
+.dark[data-palette] {
+    --sidebar: color-mix(in srgb, var(--accent) 27%, #101014);
+    --header: color-mix(in srgb, var(--accent) 16%, #18181b);
+    --divider: color-mix(in srgb, var(--bright) 20%, #262629);
+}
+.light[data-palette='default'] {
+    --sidebar: #efeff1;
+    --header: #fafafa;
+    --divider: #d4d4d8;
+}
+.dark[data-palette='default'] {
+    --sidebar: #1c1c1f;
+    --header: #141416;
+    --divider: #39393e;
+}
+
+[data-palette] {
+    --primary: var(--accent);
+    --on-primary: white;
+    --foreground: var(--color-neutral-950);
+    --border: var(--line);
+    --success: #046647;
+    --warning: #874209;
+    --danger: var(--danger-fill);
+    --info: #1756ab;
+    --input-border: color-mix(in srgb, var(--foreground) 32%, var(--surface));
+}
+.dark[data-palette],
+.dark [data-palette]:not(.light) {
+    --foreground: #fafafa;
+    --success: #6ee7b7;
+    --warning: #fcd34d;
+    --danger: #fda4af;
+    --info: #93c5fd;
+    accent-color: var(--bright);
+}
+.dark[data-palette='default'] {
+    --primary: #ededed;
+    --on-primary: #0a0a0a;
+}
+.dark[data-palette='default'] :is(.tint, main nav a[aria-current='page']) {
+    background: #262626;
+    color: white;
+}

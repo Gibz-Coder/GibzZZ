@@ -1,6 +1,10 @@
-import { useEffect, useState, type KeyboardEvent } from 'react';
+import { Input } from '../../components/ui/Controls';
+import type { KeyboardEvent } from 'react';
+import { useEmployeeLookup } from '../../features/auth/useEmployeeLookup';
 import { Form, Link } from '@inertiajs/react';
-import { AuthLayout, Field, Submit } from '../../layouts/AuthLayout';
+import { AuthLayout } from '../../layouts/AuthLayout';
+import { Field } from '../../components/ui/Field';
+import { Submit } from '../../components/ui/Submit';
 
 const domain = '@samsung.com';
 
@@ -18,39 +22,7 @@ function advanceTo(selector: string, skipToggle = false) {
 }
 
 export default function Register() {
-    const [id, setId] = useState('');
-    const [name, setName] = useState('');
-    const [message, setMessage] = useState('');
-    useEffect(() => {
-        if (!/^[0-9]{8}$/.test(id)) return;
-        const controller = new AbortController();
-        const timer = setTimeout(async () => {
-            try {
-                const response = await fetch('/register/employees/' + id, {
-                    signal: controller.signal,
-                    headers: { Accept: 'application/json' },
-                    cache: 'no-store',
-                });
-                if (!response.ok) throw new Error();
-                const employee = await response.json();
-                if (!controller.signal.aborted) {
-                    if (employee.status === 'registered') {
-                        setMessage('This employee ID is already registered.');
-                    } else if (employee.status === 'available') {
-                        setName(employee.employee_name);
-                    } else {
-                        setMessage('This employee ID is unavailable. Contact the program administrator.');
-                    }
-                }
-            } catch {
-                if (!controller.signal.aborted) setMessage('Lookup unavailable. Check the ID or try again shortly.');
-            }
-        }, 250);
-        return () => {
-            clearTimeout(timer);
-            controller.abort();
-        };
-    }, [id]);
+    const { id, name, message, changeId } = useEmployeeLookup('register');
     return (
         <AuthLayout
             title="Register"
@@ -83,20 +55,14 @@ export default function Register() {
                             autoFocus
                             feedback={message || undefined}
                             onKeyDown={advanceTo('#email')}
-                            onChange={(value) => {
-                                if (value.trim() === id) return;
-                                setId(value.trim());
-                                setName('');
-                                setMessage(value.length === 8 && /[^0-9]/.test(value) ? 'Use eight digits.' : '');
-                            }}
+                            onChange={changeId}
                         />
                         <div>
                             <label className="mb-2 block font-medium" htmlFor="directory-name">
                                 Employee name
                             </label>
-                            <input
+                            <Input
                                 id="directory-name"
-                                className="control h-10 bg-neutral-100 dark:bg-neutral-800"
                                 tabIndex={-1}
                                 readOnly
                                 value={name}

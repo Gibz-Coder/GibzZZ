@@ -14,7 +14,8 @@ Consult the installed framework docs (locate via `node .agents/skills/writing-la
 - Mark core auth page handlers with `#[laravel::auth::page(...)]` (e.g., `#[laravel::auth::page(login)]`) only for the pages your app uses so guest redirects, password resets, and email verification links resolve to the right routes.
 - Extract the signed-in user in handlers with `Authenticated(user): Authenticated<User>` (or `Auth<User>` and `auth.user().await?` when guests are allowed). Protect route groups with auth middleware—don't hand-roll session checks inside handlers.
 - Register one session guard for one `User` type. Represent roles (like admin) on `User` and check them in policies rather than adding extra guards.
-- Limit login attempts by login and IP with `auth.attempt(&form.email, &form.password).throttle(Limit::per_minute(5)).await?` using `laravel::rate_limit::Limit`. Laravel clears the count on success. Limit password reset and verification requests separately.
+- In 0.7, both `auth.validate` and `auth.attempt` enforce five attempts per minute per login and client network, clearing the counter on a password match. Pass the canonical employee ID for all login aliases. Avoid duplicate manual counters. Test 429 for throttled JSON requests and check the browser field message. Keep independent route limits for registration, recovery and sensitive changes.
+- For role definition changes check owner access and call `auth.confirm_password` before writing. Keep the password out of flashes, logs and returned props. See the installed authentication guide for `RequirePassword` when recent session confirmation is appropriate.
 
 ## Authorization & Policies
 

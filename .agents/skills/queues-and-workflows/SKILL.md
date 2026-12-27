@@ -7,6 +7,11 @@ description: Builds queued jobs, durable workflows, events, listeners, scheduled
 
 Consult the installed framework docs (locate via `node .agents/skills/writing-laravel-rust-apps/scripts/docs-path.mjs`) for full details: `queues.md`, `workflows.md`, `events.md`, `scheduling.md`, and `tasks.md`.
 
+## Framework 0.7
+
+- Dispatch returns an optional ID. A unique job can be skipped. Distinguish a skipped dispatch from failure when using returned IDs.
+- The framework workflow tables are registered in the workflow creation migration. Recovery is scheduled every five minutes and uses the framework overdue window of 15 minutes. Do not add another recovery schedule or another migration for those tables.
+
 ## Choosing the Right Primitive
 
 - Use a queued job (`src/jobs/`) for work that should run off the request thread with retries and durability (sending webhooks, processing uploads, generating exports).

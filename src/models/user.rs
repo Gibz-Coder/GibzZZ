@@ -24,6 +24,13 @@ pub struct User {
     pub pending_approval: bool,
     #[default]
     pub must_change_password: bool,
+    #[serde(skip)]
+    pub reset_requested_at: Option<Timestamp>,
+    #[serde(skip)]
+    pub reset_approved_at: Option<Timestamp>,
+    #[default]
+    #[serde(skip)]
+    pub reset_window_minutes: i64,
     pub avatar: Option<String>,
     #[serde(skip)]
     pub password: PasswordHash,

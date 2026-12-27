@@ -10,6 +10,8 @@ pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
             t.string("palette");
             t.long_text("logo");
             t.long_text("banner");
+            t.long_text("logo_light").nullable();
+            t.long_text("banner_light").nullable();
             t.string("tagline");
             t.timestamps();
         })

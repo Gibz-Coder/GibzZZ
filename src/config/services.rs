@@ -1,5 +1,11 @@
 use laravel::config::Section;
 
+#[derive(Clone, Section)]
+pub struct Deployment {
+    #[env("TRUST_IIS_LOOPBACK")]
+    pub trust_iis_loopback: Option<bool>,
+}
+
 #[derive(Debug, Clone, Section)]
 pub struct Sentry {
     #[env("SENTRY_DSN")]

@@ -49,7 +49,11 @@ pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
             }
             t.text("bio").nullable();
             t.boolean("active").default(true);
+            t.boolean("pending_approval").default(false);
             t.boolean("must_change_password").default(false);
+            t.timestamp("reset_requested_at").nullable();
+            t.timestamp("reset_approved_at").nullable();
+            t.integer("reset_window_minutes").default(30);
             t.medium_text("avatar").nullable();
             t.remember_token();
             t.timestamps();

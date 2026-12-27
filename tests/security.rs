@@ -6,7 +6,10 @@ const SECURITY: &str = "/settings/security";
 #[laravel::test]
 async fn settings_require_a_session(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
-    for (path, page) in [(SECURITY, "Security"), ("/settings/appearance", "Appearance")] {
+    for (path, page) in [
+        (SECURITY, "settings/Security"),
+        ("/settings/appearance", "settings/Appearance"),
+    ] {
         app.get(path).await.assert_redirect_to("/login");
         app.get(path)
             .acting_as(&user)
