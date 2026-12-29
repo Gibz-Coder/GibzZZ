@@ -1,4 +1,4 @@
-use crate::http::handlers::administration;
+use crate::http::handlers::{administration, operations_command_center};
 use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::http::middleware::Throttle;
 use laravel::prelude::*;
@@ -47,6 +47,7 @@ pub fn routes(route: &mut Router) {
             .delete("/administration/resets/{id}", administration::resets::destroy)
             .middleware(Throttle::per_minute(5).bucket("admin-resets"));
         route.get("/dashboard", dashboard::show);
+        route.get("/operations-command-center", operations_command_center::show);
         route.get("/settings/profile", profile::edit);
         route
             .patch("/settings/profile", profile::update)

@@ -11,6 +11,24 @@ async fn guests_can_view_auth_forms_but_not_the_dashboard(app: Application) {
         app.get(path).await.assert_ok().assert_inertia().component(component);
     }
     app.get("/dashboard").await.assert_redirect_to("/login");
+    app.get("/operations-command-center").await.assert_redirect_to("/login");
+}
+
+#[laravel::test]
+async fn members_can_open_the_operations_command_center(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    app.get("/operations-command-center")
+        .acting_as(&user)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("dashboard/OperationsCommandCenter")
+        .equals("user.employee_id", &user.employee_id)
+        .equals("user.name", &user.name)
+        .equals("user.email", &user.email)
+        .missing("user.password")
+        .missing("user.remember_token");
+    Ok(())
 }
 
 #[laravel::test]

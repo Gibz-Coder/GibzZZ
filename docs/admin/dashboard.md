@@ -21,6 +21,8 @@
 
 ## Navigation and verification
 
+The [sidebar](../../resources/js/layouts/partials/Sidebar.tsx) distinguishes the home dashboard and [Operations CC](operations-command-center.md) by their Inertia component names. Signing in with no intended URL still opens `/dashboard`.
+
 [AppLayout](../../resources/js/layouts/AppLayout.tsx) accepts optional header content. [QuickLinks](../../resources/js/features/dashboard/QuickLinks.tsx) uses `usePlatform` to show Administration only with access. Server handlers independently enforce permissions. Sidebar preferences and personal settings keep their existing behavior.
 
 Check guest redirects in `tests/auth.rs` and permissions in `tests/administration.rs`. Check both sidebar states and mobile widths, all palettes, both modes and keyboard focus on close. Open each node and verify the same rows as the panel action. Expand and collapse both feeds and confirm the center link returns to Welcome. Reloading clears the selected area and expanded feeds.

@@ -12,15 +12,17 @@ export function Header({
 }: {
     title: string;
     user: User;
-    onOpen: () => void;
+    onOpen?: () => void;
     extras?: HeaderExtras;
 }) {
     return (
         <header className="platform-header flex min-h-12 flex-wrap items-center gap-x-3 px-4 py-1 lg:px-6">
-            <button className="lg:hidden" onClick={onOpen} aria-label="Open sidebar">
-                <Menu size={20} />
-            </button>
-            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
+            {onOpen && (
+                <button className="lg:hidden" onClick={onOpen} aria-label="Open sidebar">
+                    <Menu size={20} />
+                </button>
+            )}
+            <div className="platform-heading flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
                 <h1 className="font-semibold">{title}</h1>
                 {extras?.badge}
             </div>

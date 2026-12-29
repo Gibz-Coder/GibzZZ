@@ -12,6 +12,7 @@ Use the developer reference to maintain the application or the user manual to co
 | Forgot password | [Implementation](admin/forgot-password.md) | [Instructions](general/forgot-password.md) |
 | Change temporary password | [Implementation](admin/reset-password.md) | [Instructions](general/reset-password.md) |
 | Dashboard | [Implementation](admin/dashboard.md) | [Instructions](general/dashboard.md) |
+| Operations Command Center | [Implementation](admin/operations-command-center.md) | [Instructions](general/operations-command-center.md) |
 | Profile | [Implementation](admin/profile.md) | [Instructions](general/profile.md) |
 | Security | [Implementation](admin/security.md) | [Instructions](general/security.md) |
 | Appearance | [Implementation](admin/appearance.md) | [Instructions](general/appearance.md) |

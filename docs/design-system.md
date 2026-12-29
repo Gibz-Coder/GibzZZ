@@ -18,7 +18,7 @@ Choose the appropriate layout and leave navigation, brand assets, page padding a
 
 Use native dialog methods with Modal, give it an accessible name and support Escape and cancel. Keep the account drawer separate. Use Inertia links for navigation, with the shared primary or secondary class when presented as actions.
 
-Use the optional `header` prop of [AppLayout](../resources/js/layouts/AppLayout.tsx) for a page-specific badge and actions. Keep a single page title. Let shortcuts wrap on small screens and preserve the shared divider and theme toggle.
+Use the optional `header` prop of [AppLayout](../resources/js/layouts/AppLayout.tsx) for a page-specific badge and actions. Set the optional `fullView` prop to hide the sidebar and its mobile opener while retaining the main header and the saved sidebar preference. Keep the exit action in the header. Keep a single page title. Let shortcuts wrap on small screens and preserve the shared divider and theme toggle.
 
 ## Adaptive layouts
 

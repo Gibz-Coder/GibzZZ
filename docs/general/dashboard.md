@@ -4,6 +4,8 @@
 
 After signing in, choose **Dashboard** from the sidebar. The **Dashboard Operational Overview** shows a sample day. While **Sample data** is visible, all readings, activity, alerts and connection states are examples. Use your plant systems for current information.
 
+Choose [Operations CC](operations-command-center.md) just below **Dashboard** in the sidebar to explore the separate sample office and its task board.
+
 ## Explore an area
 
 Select **Production**, **Quality**, **Equipment** or **Manpower** around the central chip. Each panel also has a **View details** button that opens the same table. Use **Close** or Escape to return.

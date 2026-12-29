@@ -12,11 +12,13 @@ export function AppLayout({
     children,
     title,
     header,
+    fullView = false,
 }: {
     user: User;
     children: ReactNode;
     title: string;
     header?: HeaderExtras;
+    fullView?: boolean;
 }) {
     const { brand } = usePlatform();
     const [collapsed, setCollapsed] = useState(false);
@@ -35,9 +37,13 @@ export function AppLayout({
         <Theme>
             <Head title={title + ' - ' + brand.name} />
             <div className="flex min-h-dvh">
-                <aside className={'sticky top-0 hidden h-dvh shrink-0 lg:block ' + (collapsed ? 'w-[72px]' : 'w-64')}>
-                    <Sidebar user={user} collapsed={collapsed} toggle={toggleSidebar} />
-                </aside>
+                {!fullView && (
+                    <aside
+                        className={'sticky top-0 hidden h-dvh shrink-0 lg:block ' + (collapsed ? 'w-[72px]' : 'w-64')}
+                    >
+                        <Sidebar user={user} collapsed={collapsed} toggle={toggleSidebar} />
+                    </aside>
+                )}
                 <dialog
                     ref={drawer}
                     aria-label="Navigation"
@@ -49,7 +55,12 @@ export function AppLayout({
                     <Sidebar user={user} mobile toggle={() => drawer.current?.close()} />
                 </dialog>
                 <div className="flex min-w-0 flex-1 flex-col">
-                    <Header extras={header} title={title} user={user} onOpen={() => drawer.current?.showModal()} />
+                    <Header
+                        extras={header}
+                        title={title}
+                        user={user}
+                        onOpen={fullView ? undefined : () => drawer.current?.showModal()}
+                    />
                     <main className="flex flex-1 flex-col p-4 lg:p-6">{children}</main>
                 </div>
             </div>

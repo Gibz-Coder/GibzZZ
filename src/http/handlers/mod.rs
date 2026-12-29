@@ -1,6 +1,7 @@
 pub mod administration;
 pub mod appearance;
 pub mod dashboard;
+pub mod operations_command_center;
 pub mod passwords;
 pub mod profile;
 pub mod registrations;

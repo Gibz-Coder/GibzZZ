@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { ShieldCheck, House, PanelLeft, X } from 'lucide-react';
+import { ShieldCheck, House, Network, PanelLeft, X } from 'lucide-react';
 import { Logo } from '../../components/branding/Logo';
 import { Wordmark } from '../../components/branding/Wordmark';
 import { usePlatform } from '../../hooks/usePlatform';
@@ -17,10 +17,9 @@ export function Sidebar({
     mobile?: boolean;
 }) {
     const { admin } = usePlatform();
-    const active = usePage().component === 'administration/Index';
-    const dashboard = usePage().component === 'dashboard/Index';
+    const { component } = usePage();
     const Toggle = mobile ? X : PanelLeft;
-    const item = 'flex h-8 items-center gap-3 rounded-lg px-3 hover:bg-neutral-200 dark:hover:bg-neutral-800';
+    const item = 'flex min-h-8 items-center gap-3 rounded-lg px-3 py-1 hover:bg-neutral-200 dark:hover:bg-neutral-800';
     return (
         <div className="platform-sidebar group/sidebar flex h-full flex-col gap-5 border-r p-4 font-medium">
             <div className="flex items-center gap-2 p-1">
@@ -63,12 +62,21 @@ export function Sidebar({
                 )}
                 <Link
                     href="/dashboard"
-                    aria-current={dashboard ? 'page' : undefined}
+                    aria-current={component === 'dashboard/Index' ? 'page' : undefined}
                     title="Dashboard"
                     className={item}
                 >
                     <House size={16} />
                     {!collapsed && 'Dashboard'}
+                </Link>
+                <Link
+                    href="/operations-command-center"
+                    aria-current={component === 'dashboard/OperationsCommandCenter' ? 'page' : undefined}
+                    title="Operations CC"
+                    className={item + ' mt-1'}
+                >
+                    <Network size={16} className="shrink-0" />
+                    {!collapsed && 'Operations CC'}
                 </Link>
             </nav>
             {admin && (
@@ -76,7 +84,7 @@ export function Sidebar({
                     <Link
                         href="/administration"
                         title="Administration"
-                        aria-current={active ? 'page' : undefined}
+                        aria-current={component === 'administration/Index' ? 'page' : undefined}
                         className={item}
                     >
                         <ShieldCheck className="shrink-0" size={16} />
